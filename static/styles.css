@@ -1,0 +1,302 @@
+*{box-sizing:border-box} [hidden]{display:none!important} :root{--green:#06452d;--ink:#142820;--muted:#64736b;--line:#dce5de;--sage:#e3f2e5}body{margin:0;background:#f7f9f7;color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:17px 4%;background:white;border-bottom:1px solid var(--line);gap:20px}.brand{font-size:27px;font-weight:800;color:var(--green);text-decoration:none;letter-spacing:-1px}.brand span{font-size:12px;font-weight:400;letter-spacing:0;margin-left:18px;color:var(--muted)}nav{display:flex;gap:25px}nav a{color:var(--ink);text-decoration:none;font-weight:550;font-size:14px}.hero{background:linear-gradient(110deg,#e3f2e5,#f3f8ef 72%,#d3e7d8);border-bottom:1px solid var(--line);padding:48px 4% 34px}.hero-inner{max-width:1200px;margin:auto}.eyebrow{font-size:11px;letter-spacing:1.8px;font-weight:750;color:#39865d}h1{font-size:clamp(32px,4vw,54px);line-height:1.12;letter-spacing:-2px;margin:12px 0;color:var(--green)}h2{font-size:21px;letter-spacing:-.5px;margin:0 0 12px}h3{font-size:16px;margin:8px 0}p{margin:8px 0;color:var(--muted)}form{display:flex;max-width:900px;background:white;border:1px solid #b6cbbd;border-radius:12px;padding:6px;margin-top:25px;box-shadow:0 4px 15px #123a1910}input{flex:1;min-width:0;border:0;background:none;font:inherit;padding:12px;outline:none}input:focus{outline:2px solid #39865d;border-radius:5px}button{cursor:pointer;font:inherit;border:0;border-radius:8px;padding:11px 20px;background:var(--green);color:white;font-weight:650}button:disabled{opacity:.55;cursor:wait}.examples{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}.examples button{background:#ffffff99;color:var(--green);border:1px solid #c7dbcc;padding:5px 10px;font-size:12px}.trust{font-size:12px;margin-top:20px}main{max-width:1320px;margin:auto;padding:28px 4%}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;min-width:0}.property{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.property h2{font-size:30px;margin:5px 0}.status{font-size:12px;border:1px solid var(--line);background:white;padding:7px 12px;border-radius:8px}.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}.tabs button{background:none;color:var(--muted);border-radius:0;padding:10px 0;white-space:nowrap}.tabs button.active{color:var(--green);border-bottom:3px solid var(--green)}.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dashboard .panel{margin:0}.metrics{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0}.metric{flex:1;min-width:80px}.metric strong{display:block;font-size:32px;line-height:1.2;color:var(--green);letter-spacing:-1px}.metric small{color:var(--muted)}.chart{height:240px;position:relative;margin-top:15px}.report{margin-top:18px}.report p{color:var(--ink);white-space:pre-wrap}.report h3{margin-top:22px}.report li{margin:5px 0}.source{display:inline-block;color:var(--green);margin:5px 8px 5px 0;padding:6px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-size:13px}.event{padding:7px 0;border-bottom:1px solid #edf1ed;font-size:13px}.event span{color:var(--muted);margin-right:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.three article{padding:18px 0}.three span{font-weight:700;color:#39865d}.how{margin-top:35px}footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}@media(max-width:700px){header{flex-wrap:wrap}.brand span{display:none}nav{gap:14px}.dashboard,.three{grid-template-columns:1fr}.property{align-items:flex-start;flex-direction:column}.hero{padding-top:30px}form button{padding:10px}.panel{padding:16px}}
+/* Compact, full-width layout matching the selected mockup. */
+body{background:#fff;font-size:13px;line-height:1.45;color:#101b17}header{justify-content:flex-start;padding:9px 3.1%;gap:6vw;min-height:54px}.brand{display:flex;align-items:center;gap:9px;font-size:27px;white-space:nowrap}.brand span{border-left:1px solid #dce5de;padding-left:14px;margin-left:5px;color:#29343e}nav{align-items:center;gap:14px}nav a{padding:9px 12px;font-weight:550}.nav-active{background:#e3f5e5;border-radius:10px;color:#06452d}.hero{padding:20px 3.1% 16px;background:linear-gradient(90deg,#e6f5e0 0%,#f1f8ef 45%,#f1f8ef00 70%),url('/static/hero.jpg') right center/auto 100% no-repeat,#e8f4e5}.hero-inner{max-width:none;margin:0}.hero h1{font-size:clamp(27px,2.5vw,39px);letter-spacing:-1px;margin:0 0 4px;line-height:1.2}.hero p{color:#123427;font-size:16px}.hero form{max-width:830px;width:65%;border-radius:28px;margin-top:15px;padding:4px 5px 4px 14px;align-items:center}.search-icon{font-size:26px;color:#06452d}.hero form button{border-radius:16px;padding:10px 18px}.hero input{padding:8px 10px}.hero .trust{font-size:12px;margin:10px 0 0}.examples{margin-top:7px}.examples button{padding:3px 8px}main{max-width:none;padding:14px 1.3% 24px;background:#fff;border-radius:20px 20px 0 0;margin-top:-8px;position:relative}.panel{border-radius:12px;padding:13px 17px;margin-bottom:10px;background:linear-gradient(135deg,#fff,#f7faf7);box-shadow:0 1px 2px #123a1908}.panel h2{font-size:16px;letter-spacing:-.25px;margin:0 0 10px}.property{justify-content:flex-start;margin:4px 1% 10px;gap:16px}.property h2{font-size:28px;letter-spacing:-.6px}.property #newSearch{margin-left:auto;padding:10px 16px}.building-symbol{display:grid;place-items:center;width:100px;height:85px;background:#e3f2e5;border-radius:12px;font-size:52px;color:#39865d}.tabs{margin:0 1% 10px;gap:12px;padding-bottom:8px}.tabs button{padding:10px 22px;border-radius:9px;font-weight:500;color:#17261d}.tabs button.active{background:#e9f8ee;border:1px solid #bce5c8;border-bottom:2px solid #168444}.result-grid{display:grid;grid-template-columns:minmax(0,3.05fr) minmax(250px,1fr);gap:13px;align-items:start}.dashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.dashboard .panel{min-height:0}.dashboard .panel[data-kind="Monthly reported problems"]{grid-column:2 / 4;grid-row:2}.dashboard .panel[data-kind="Neighborhood 311 requests"]{grid-column:3;grid-row:1}.dashboard .panel[data-kind="Property overview"]{grid-column:1;grid-row:1}.dashboard .panel[data-kind="HPD housing violations"]{grid-column:2;grid-row:1}.dashboard .panel[data-kind="Housing complaints"]{grid-column:1;grid-row:2 / 4}.dashboard .panel[data-kind="Registered ownership and management"]{grid-column:2}.dashboard .panel[data-kind="Housing litigation"]{grid-column:3}.dashboard.filtered .panel{grid-column:auto!important;grid-row:auto!important}.metrics{gap:10px;margin:8px 0 10px}.metric{min-width:55px}.metric strong{font-size:25px;letter-spacing:-.5px;color:#10271b}.metric small{font-size:11px;display:block;line-height:1.3}.panel[data-kind="Property overview"] .metrics{display:block}.panel[data-kind="Property overview"] .metric{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;border-bottom:1px solid #dfe7e0;padding:5px 0;gap:8px}.panel[data-kind="Property overview"] .metric strong{font-size:13px;font-weight:550;letter-spacing:0}.panel[data-kind="Property overview"] .metric small{font-size:12px;color:#24362b}.chart{height:160px;margin-top:8px}.panel[data-kind="Monthly reported problems"] .chart{height:145px}.panel[data-kind="HPD housing violations"] .chart{height:160px}.panel p{font-size:12px;margin:5px 0}.status{display:inline-block;background:#e0f3e3;color:#07552b;font-weight:650;padding:5px 8px;margin-bottom:10px}#reviewDetails{font-size:12px;color:#46594c}.source{font-size:11px;padding:5px 7px;margin:3px 3px 3px 0;background:white}.report{margin-top:12px}.report h3{font-size:17px;color:#06452d}.report li{font-size:14px}#progress{padding:10px 16px}#progress summary{cursor:pointer;font-weight:650}#events{max-height:180px;overflow:auto}.event{padding:4px 0;font-size:12px}.how{margin:20px 2%}.hero .trust{max-width:65%}@media(max-width:1100px){.result-grid{grid-template-columns:1fr}.dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard .panel{grid-column:auto!important;grid-row:auto!important}#side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hero form{width:75%}}@media(max-width:700px){header{gap:8px}.brand span{display:none}nav{gap:2px;flex-wrap:wrap}nav a{padding:5px}.hero{background:linear-gradient(90deg,#e6f5e0,#f1f8ef)}.hero form,.hero .trust{width:100%;max-width:100%}.dashboard,#side{grid-template-columns:1fr}.property{flex-direction:row;flex-wrap:wrap}.building-symbol{width:60px;height:60px;font-size:32px}.property h2{font-size:21px}.tabs button{padding:8px 12px}}/* Property photograph */
+
+.property-photo {
+    position: relative;
+    flex-shrink: 0;
+    width: 145px;
+    height: 100px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e3f2e5;
+    border: 1px solid #dce5de;
+}
+
+.property-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #e3f2e5;
+}
+
+.photo-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #39865d;
+}
+
+.property {
+    padding: 8px 0;
+    gap: 16px;
+}
+
+.property h2 {
+    font-size: 27px;
+    margin: 4px 0;
+}
+
+/* Smooth hero image transition */
+
+.hero {
+    background:
+        linear-gradient(
+            90deg,
+            #e6f5e0 0%,
+            #edf6e9 38%,
+            #edf6e9 48%,
+            rgba(237,246,233,.85) 55%,
+            rgba(237,246,233,.25) 66%,
+            transparent 78%
+        ),
+        url('/static/hero.jpg')
+        right center / cover no-repeat;
+
+    padding: 24px 3.1% 18px;
+}
+
+/* Dashboard proportions */
+
+.result-grid {
+    grid-template-columns:
+        minmax(0, 3.2fr)
+        minmax(260px, 1fr);
+    gap: 12px;
+}
+
+.dashboard {
+    grid-template-columns:
+        minmax(0, .95fr)
+        minmax(0, 1.15fr)
+        minmax(0, 1.05fr);
+    grid-auto-flow: row dense;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.dashboard .panel {
+    grid-column: auto;
+    grid-row: auto;
+    background: #fff;
+    border: 1px solid #dce5de;
+    padding: 14px 16px;
+}
+
+.dashboard .panel[data-kind="Property overview"] {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.dashboard .panel[data-kind="HPD housing violations"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.dashboard .panel[data-kind="Neighborhood 311 requests"] {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.dashboard .panel[data-kind="Housing complaints"] {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.dashboard .panel[data-kind="Monthly reported problems"] {
+    grid-column: 2 / 4;
+    grid-row: 2;
+}
+
+.dashboard .panel[data-kind="Registered ownership and management"] {
+    grid-column: 2;
+    grid-row: auto;
+}
+
+.dashboard .panel[data-kind="Housing litigation"] {
+    grid-column: 3;
+    grid-row: auto;
+}
+
+/* More compact charts */
+
+.chart {
+    height: 155px;
+}
+
+.panel[data-kind="HPD housing violations"] .chart {
+    height: 170px;
+}
+
+.panel[data-kind="Monthly reported problems"] .chart {
+    height: 180px;
+}
+
+.panel h2 {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.metric strong {
+    font-size: 26px;
+}
+
+.metric small {
+    font-size: 11px;
+}
+
+/* Readable investigation report */
+
+.report {
+    background: white;
+    padding: 24px;
+}
+
+#report {
+    max-width: 1100px;
+    line-height: 1.7;
+}
+
+#report p,
+#report li {
+    font-size: 14px;
+}
+
+#report h3 {
+    margin-top: 24px;
+}
+
+/* Responsive layouts */
+
+@media (max-width: 1100px) {
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard .panel {
+        grid-column: auto !important;
+        grid-row: auto !important;
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .property-photo {
+        width: 110px;
+        height: 75px;
+    }
+
+    .hero {
+        background: linear-gradient(
+            90deg, #e6f5e0, #f1f8ef
+        );
+    }
+}
+
+/* News and public records */
+
+.news-panel {
+    grid-column: 1 / -1;
+}
+
+.news-summary {
+    line-height: 1.65;
+    color: #374151;
+    margin: 16px 0;
+}
+
+.news-item {
+    padding: 20px 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.news-item h3 {
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 10px 0;
+    color: #183e2d;
+}
+
+.news-item p {
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.news-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.news-tag {
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: #edf3ee;
+    color: #28583e;
+    font-weight: 600;
+}
+
+.news-relevance {
+    color: #6b7280;
+    font-size: 13px !important;
+}
+
+.news-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.news-source {
+    font-size: 12px;
+    color: #28583e;
+    background: #f6f8f6;
+    border: 1px solid #dce5de;
+    border-radius: 5px;
+    padding: 6px 10px;
+    text-decoration: none;
+}
+
+.news-source:hover {
+    background: #e6efe7;
+}
+
+.news-limitations {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.news-limitations summary {
+    cursor: pointer;
+}
+
+.news-disclaimer {
+    margin-top: 16px;
+    font-size: 12px !important;
+    color: #6b7280;
+}
+
+.detail-evidence {display:none;}
+.dashboard.detail-view {grid-template-columns:repeat(2,minmax(0,1fr));}
+.dashboard.detail-view .chart {display:none;}
+.dashboard.detail-view .detail-evidence {display:block;border-top:1px solid var(--line);margin-top:12px;padding-top:8px;}
+.detail-evidence li {margin:6px 0;line-height:1.5;}
+.dashboard.detail-view .panel p {font-size:13px;}
+.dashboard.detail-view .news-panel {grid-column:1/-1!important;}
+@media(max-width:700px){.dashboard.detail-view{grid-template-columns:1fr;}}
+
+.info-page{max-width:920px;margin:32px auto;padding:0 24px;font-size:15px}.info-page h1{font-size:38px}.info-page .panel{padding:24px;margin:20px 0}.info-page .panel p{font-size:14px}.info-page h2{margin-top:16px}.reference{padding:12px 0;border-bottom:1px solid var(--line)}.reference:last-child{border:0}.reference a,.info-cta{color:var(--green);font-weight:650;text-decoration:underline}.source,.news-source{overflow-wrap:anywhere}.dashboard.detail-view .panel[data-kind="Monthly reported problems"]{display:none}.dashboard.detail-view{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.dashboard.detail-view{grid-template-columns:1fr}}

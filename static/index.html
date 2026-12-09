@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Unlisted | NYC Housing Research</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="/static/script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <a class="brand" href="/">
+            <svg width="30" height="32"
+                 viewBox="0 0 30 32"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.4"
+                 aria-hidden="true">
+                <path d="M3 29V12h7v17M10 29V3h16v26M1 29h28M15 8h3m3 0h2m-8 6h3m3 0h2m-8 6h3m3 0h2m-8 9v-5h5v5"/>
+            </svg>
+
+            Unlisted
+            <span>NYC Housing Research</span>
+        </a>
+
+        <nav>
+            <a class="nav-active" href="/">⌕ Investigate</a>
+            <a href="/how-it-works">How It Works</a>
+            <a href="/data-sources">Data Sources</a>
+        </nav>
+    </header>
+
+    <!-- Search hero -->
+    <section class="hero" id="investigate">
+        <div class="hero-inner">
+
+            <h1>Investigate NYC Apartments &amp; Buildings</h1>
+
+            <p>
+                Get factual, data-backed insights on housing conditions,
+                violations, ownership, and more.
+            </p>
+
+            <form id="search">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    id="question"
+                    required
+                    maxlength="2000"
+                    placeholder="Enter an NYC address or ask a question…"
+                    aria-label="Investigation question"
+                >
+
+                <button id="submit" type="submit">
+                    Investigate →
+                </button>
+            </form>
+
+            <div class="examples">
+                <span>Try:</span>
+
+                <button
+                    type="button"
+                    data-question="Tell me everything about 72 W 108th St, Manhattan."
+                >
+                    Full property investigation
+                </button>
+
+                <button
+                    type="button"
+                    data-question="Does apartment 2C at 72 W 108th St have pest problems?"
+                >
+                    Apartment pest history
+                </button>
+            </div>
+
+            <p class="trust">
+                Official NYC public data
+                &nbsp; · &nbsp;
+                Multi-agent research
+                &nbsp; · &nbsp;
+                Automated evidence review
+            </p>
+
+        </div>
+    </section>
+
+    <main>
+
+        <!-- Live research activity -->
+        <section id="progress" class="panel" hidden>
+            <details id="activityDetails" open>
+                <summary>
+                    Research activity
+                    <span id="activityStatus"></span>
+                </summary>
+
+                <div
+                    id="events"
+                    role="log"
+                    aria-live="polite"
+                ></div>
+            </details>
+        </section>
+
+        <!-- Errors and clarification requests -->
+        <section
+            id="notice"
+            class="panel"
+            hidden
+            role="status"
+        ></section>
+
+        <!-- Investigation results -->
+        <section id="results" hidden>
+
+            <!-- Property header -->
+            <div class="property">
+
+                <!-- Street View photograph -->
+                <div class="property-photo">
+
+                    <div id="photoFallback" class="photo-fallback">
+                        <svg
+                            width="42"
+                            height="46"
+                            viewBox="0 0 30 32"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path d="M3 29V12h7v17M10 29V3h16v26M1 29h28M15 8h3m3 0h2m-8 6h3m3 0h2m-8 6h3m3 0h2m-8 9v-5h5v5"/>
+                        </svg>
+                    </div>
+
+                    <img
+                        id="propertyImage"
+                        alt="Google Street View near the investigated property"
+                        hidden
+                    >
+
+                </div>
+
+                <!-- Property information -->
+                <div class="property-info">
+                    <div class="eyebrow">
+                        PROPERTY INVESTIGATION
+                    </div>
+
+                    <h2 id="address"></h2>
+                    <p id="location"></p>
+                </div>
+
+                <button type="button" id="newSearch">
+                    ＋ New Investigation
+                </button>
+
+            </div>
+
+            <!-- Dashboard navigation -->
+            <div id="tabs" class="tabs"></div>
+
+            <!-- Main dashboard -->
+            <div class="result-grid">
+
+                <div id="dashboard" class="dashboard"></div>
+
+                <!-- Right sidebar -->
+                <aside id="side">
+
+                    <!-- Critic review -->
+                    <section class="panel">
+                        <h2>✧ Critic Review</h2>
+
+                        <span id="review" class="status"></span>
+
+                        <div id="reviewDetails"></div>
+                    </section>
+
+                    <!-- Evidence sources -->
+                    <section class="panel" id="sources">
+                        <h2>Evidence Sources</h2>
+
+                        <div id="sourceLinks"></div>
+                    </section>
+
+                </aside>
+
+            </div>
+
+            <!-- Generated investigation report -->
+            <section class="panel report">
+                <h2>Investigation report</h2>
+
+                <div id="report"></div>
+            </section>
+
+        </section>
+
+        <!-- How it works -->
+        <section id="how" class="how">
+
+            <h2>Research before you rent.</h2>
+
+            <div class="three">
+
+                <article>
+                    <span>01</span>
+
+                    <h3>Ask a question</h3>
+
+                    <p>
+                        Enter an NYC street address and any
+                        concerns you have.
+                    </p>
+                </article>
+
+                <article>
+                    <span>02</span>
+
+                    <h3>Investigate public records</h3>
+
+                    <p>
+                        Specialized agents retrieve and analyze
+                        relevant city datasets.
+                    </p>
+                </article>
+
+                <article>
+                    <span>03</span>
+
+                    <h3>Review the evidence</h3>
+
+                    <p>
+                        Read the findings, limitations and
+                        questions to ask management.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Unlisted · NYC public data research ·
+        Not a guarantee of property conditions.
+    </footer>
+
+</body>
+</html>

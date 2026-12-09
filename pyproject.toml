@@ -1,0 +1,19 @@
+[project]
+name = "unlisted-agent"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "python-dotenv",
+    "fastapi",
+    "uvicorn",
+    "litellm",
+    "pydantic",
+    "pandas",
+    "tenacity>=9.2.1",
+    "google-genai>=1.20.0",
+    "tavily-python>=0.8.5",
+]
+
+[dependency-groups]
+dev = ["pytest"]
