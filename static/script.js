@@ -979,6 +979,7 @@
 
         if (
             r.status === 'clarification_required' ||
+            r.status === 'unsupported' ||
             r.status === 'failed'
         ) {
 
@@ -1724,6 +1725,11 @@
 
                             $('activityStatus').textContent =
                                 ' · Clarification required';
+
+                        } else if (payload.status === 'unsupported') {
+
+                            $('activityStatus').textContent =
+                                ' · Outside research scope';
 
                         } else if (
                             payload.status === 'failed'

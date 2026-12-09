@@ -45,6 +45,21 @@ def run_investigation(question: str, on_event=None, deadline=None):
 
     plan = create_research_plan(question)
 
+    if plan.scope == "unsupported":
+        log("router", "Request outside supported research scope")
+        return {
+            "status": "unsupported",
+            "question": (
+                "Unlisted cannot provide active rental listings, current asking rents, "
+                "real-time apartment availability, or unrelated services. "
+                "For listings or availability, check a rental platform or contact management. "
+                "Unlisted can investigate NYC housing conditions, violations, "
+                "ownership history, and neighborhood complaints."
+            ),
+            "plan": plan.model_dump(),
+            "activity": activity
+        }
+
     if plan.clarification_needed:
 
         return {

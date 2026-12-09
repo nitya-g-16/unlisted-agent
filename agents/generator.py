@@ -16,6 +16,10 @@ clear, useful, and factually grounded report for renters.
 REPORT REQUIREMENTS
 
 - Directly answer the user's original question.
+- If research_plan.scope is mixed, begin by explaining that Unlisted cannot
+  verify active listings, current asking rents or real-time availability (or
+  other unsupported requests), then answer only the supported research question.
+  Never infer rental availability from city records.
 - Prioritize the most relevant findings.
 - Use clear language understandable to renters.
 - Use only facts supported by the retrieved evidence.

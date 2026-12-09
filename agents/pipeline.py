@@ -20,6 +20,7 @@ def run_pipeline(question, max_revisions=1, on_event=None):
 
     if investigation["status"] in [
         "clarification_required",
+        "unsupported",
         "failed"
     ]:
         return investigation
