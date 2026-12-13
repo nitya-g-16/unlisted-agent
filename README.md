@@ -2,9 +2,11 @@
 
 ## Project Overview
 
-Unlisted is a multi-agent AI application designed to help prospective renters investigate New York City apartments and buildings before signing a lease. The application brings together information from NYC Open Data and external public sources, allowing users to research housing conditions, building violations, pest history, neighborhood complaints, ownership, and litigation.
+Unlisted is a multi-agent AI application designed to help prospective renters investigate New York City apartments and apartment buildings before signing a lease. The application brings together information from NYC Open Data and external public sources, allowing users to research housing conditions, building violations, pest history, neighborhood complaints, ownership, and litigation.
 
 Users can enter a property address for a comprehensive investigation or ask a specific question about a property. Unlisted determines which research areas are relevant, retrieves and analyzes the corresponding data, and presents its findings through an interactive dashboard and an evidence-backed investigation report.
+
+The application specializes in apartment research and uses NYC PLUTO property classifications to exclude unsupported property types, including single-family and two-family homes.
 
 ## Deployed Application
 
@@ -52,9 +54,10 @@ During testing, this property had 264 historical HPD violations, including 18 op
 **Expected results:**
 
 - The router selects housing research rather than launching a comprehensive investigation.
-- The report prioritizes findings relevant to apartment 2C.
-- HPD records identify Class C violations for mice (violation ID 19401482) and roaches (violation ID 19401483).
+- The dashboard and report prioritize findings relevant to apartment 2C.
+- HPD records identify Class C violations for mice and roaches.
 - The agent distinguishes apartment-specific violations from building-wide pest and bedbug records.
+- Building-wide information is clearly labeled to avoid attributing conditions in other apartments to the requested unit.
 
 ### Task 3: Neighborhood Noise Investigation
 
@@ -81,32 +84,46 @@ During testing, this property had 264 historical HPD violations, including 18 op
 Unlisted uses a multi-agent architecture consisting of the following components:
 
 - **Router:** Interprets the user's question and creates a structured research plan.
-- **Property Resolution:** Validates the address and retrieves building identifiers used to query public datasets.
+- **Property Resolution:** Validates the address, retrieves building identifiers, and checks whether the property falls within the supported apartment research scope.
 - **Specialized Researchers:** Retrieve housing, neighborhood, ownership, and litigation records using external tools.
-- **News Researcher:** Searches external sources for relevant property, ownership, and management findings.
+- **News Researcher:** Searches external sources for relevant property, ownership, and management findings. Findings are validated against the property address or registered entities to reduce unrelated results.
 - **Generator:** Synthesizes retrieved evidence into an investigation report.
 - **Critic:** Reviews the generated report for factual inconsistencies, unsupported claims, and incorrect interpretations, requesting revisions when necessary.
 
 Independent researchers execute in parallel. Numerical statistics are calculated using deterministic Python functions rather than relying on the language model for calculations.
+
+The generator/critic revision process is limited to three revision cycles. If the report cannot be approved within the revision or execution limits, the application returns available evidence with a review limitation rather than continuing indefinitely.
 
 ## Course Concepts
 
 | Concept | Concept Group | Implementation |
 | --- | --- | --- |
 | Structured Output | Tools and Harnesses | `agents/router.py`, `agents/news_researcher.py`, `agents/critic.py` |
-| Guardrails | Tools and Harnesses | `agents/router.py`, `tools/geocode.py`, `tools/property.py`, `agents/news_researcher.py`, `agents/budget.py` |
+| Guardrails | Tools and Harnesses | `agents/router.py`, `tools/geocode.py`, `tools/property.py`, `agents/news_researcher.py`, `agents/budget.py`, `agents/pipeline.py` |
 | Router Pattern | Multi-Agent | `agents/router.py` |
 | Parallel Fan-Out | Multi-Agent | `agents/orchestrator.py`, `agents/researcher.py` |
 | Generator/Critic Pattern | Multi-Agent | `agents/generator.py`, `agents/critic.py`, `agents/pipeline.py` |
 | Generating Charts | Text2SQL | `tools/analytics.py`, `static/script.js` |
 
-### Additional Guardrail Demonstration
+### Additional Guardrail Demonstrations
+
+**Unsupported Request**
 
 Enter:
 
 > Is 72 W 108th St available to rent?
 
-The agent identifies the request as outside its supported research scope and returns a limitation message without launching an investigation. This prevents unnecessary external API calls and reduces latency and token consumption.
+The agent identifies the request as outside its supported research scope and returns a limitation message without launching an investigation.
+
+**Unsupported Property Type**
+
+Enter:
+
+> 105-02 Martense Ave, Queens.
+
+The application identifies the property as an unsupported residential property type using NYC PLUTO classifications and returns an outside-research-scope message before launching the full investigation.
+
+These guardrails prevent unnecessary external API calls and reduce latency and token consumption.
 
 ## Data Sources
 
@@ -154,3 +171,7 @@ The agent identifies the request as outside its supported research scope and ret
 ## Limitations
 
 Unlisted relies on the availability, completeness, and accuracy of public records. Historical violations do not necessarily establish current building conditions, complaints do not establish verified incidents, and ownership-related findings do not necessarily apply directly to the investigated property.
+
+Bedbug filings are owner-reported, and apartment-specific records may be incomplete. News validation may exclude relevant coverage when a connection to the property or registered entities cannot be established.
+
+Automated evidence review does not guarantee factual accuracy. Users are encouraged to review original sources and independently verify property conditions before signing a lease.
