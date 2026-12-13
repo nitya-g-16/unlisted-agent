@@ -6,8 +6,9 @@ from agents.generator import generate_report
 from agents.critic import review_report
 
 
-def run_pipeline(question, max_revisions=1, on_event=None):
+def run_pipeline(question, max_revisions=3, on_event=None):
 
+    max_revisions = max(0, min(3, int(max_revisions)))
     start_time = time.perf_counter()
 
     deadline = time.monotonic() + 230
@@ -129,6 +130,9 @@ def run_pipeline(question, max_revisions=1, on_event=None):
 
     # Return final result
 
+    if not approved:
+        report = ("The automated review did not approve a narrative report within the available revision or time budget. "
+                  "The dashboard contains retrieved evidence and source limitations; review the original records before relying on them.")
     investigation["report"] = report
 
     investigation["critic_reviews"] = reviews

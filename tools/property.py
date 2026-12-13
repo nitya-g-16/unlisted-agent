@@ -31,6 +31,10 @@ class PropertyContext(BaseModel):
     pluto_evidence: dict | None = None
 
 
+class UnsupportedPropertyError(ValueError):
+    pass
+
+
 class AddressClarificationError(ValueError):
 
     def __init__(self, message, candidates=None):
@@ -182,6 +186,18 @@ def resolve_property(
     except Exception:
         context.warnings.append("PLUTO property classification could not be retrieved.")
 
+    eligibility = classify_apartment_property(context.pluto_evidence)
+    if eligibility == "unsupported":
+        raise UnsupportedPropertyError(
+            "Unlisted currently specializes in NYC apartments and apartment buildings. "
+            "This property is outside our supported apartment research scope."
+        )
+    if eligibility == "unknown":
+        raise AddressClarificationError(
+            "Could not confirm that this address is an apartment building from PLUTO. "
+            "Please confirm the building address or try again later."
+        )
+
     if context.residential_status == "non_residential":
         raise AddressClarificationError(
             "This address is on a tax lot recorded as non-residential with zero residential units. "
@@ -253,4 +269,28 @@ def classify_residential(evidence):
         return "mixed_use" if landuse == 4 else "residential"
     if units == 0 and landuse in {5, 6, 7, 8, 9, 10, 11}:
         return "non_residential"
+    return "unknown"
+
+
+def classify_apartment_property(evidence):
+    """Tax-lot classification, not a determination of legal occupancy."""
+    if not isinstance(evidence, dict) or evidence.get("truncated"):
+        return "unknown"
+    records = evidence.get("records") or []
+    if len(records) != 1:
+        return "unknown"
+    row = records[0]
+    code = str(row.get("bldgclass") or "").strip().upper()
+    if code.startswith(("A", "B")):
+        return "unsupported"
+    try:
+        units = int(row["unitsres"])
+    except (KeyError, ValueError, TypeError):
+        return "unknown"
+    if classify_residential(evidence) == "non_residential":
+        return "unsupported"
+    if units > 0 and (code.startswith(("C", "D")) or code in {"R1", "R2", "R3", "R4", "R6", "R9", "RR", "RS", "S3", "S4", "S5", "S9"}):
+        return "supported"
+    if code in {"S1", "S2"}:
+        return "unsupported"
     return "unknown"

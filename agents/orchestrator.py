@@ -12,7 +12,7 @@ from agents.news_integration import run_news_investigation
 
 from tools.property import (
     resolve_property,
-    AddressClarificationError
+    AddressClarificationError, UnsupportedPropertyError
 )
 
 
@@ -112,6 +112,9 @@ def run_investigation(question: str, on_event=None, deadline=None):
             plan.address,
             plan.apartment
         )
+
+    except UnsupportedPropertyError as error:
+        return {"status": "unsupported", "question": str(error), "activity": activity}
 
     except AddressClarificationError as error:
 

@@ -1,4 +1,5 @@
 import json
+import re
 
 from typing import Literal
 
@@ -563,6 +564,31 @@ Do not create additional classifications.
 # NEWS ANALYSIS
 # ==========================================
 
+def normalized_identity(value):
+    value = re.sub(r"\b(\d+)(st|nd|rd|th)\b", r"\1", str(value or "").lower())
+    words = re.findall(r"[a-z0-9]+", value)
+    aliases = {"w": "west", "e": "east", "n": "north", "s": "south", "st": "street", "ave": "avenue", "rd": "road", "blvd": "boulevard", "steven": "steve"}
+    return " ".join(aliases.get(word, word) for word in words)
+
+
+def has_relevant_source(finding, source_lookup, address, entities):
+    matched = normalized_identity(finding.matched_entity)
+    if finding.scope == "property":
+        allowed = [address]
+    elif finding.scope == "ownership":
+        allowed = [entities.get("owner_company"), entities.get("head_officer")]
+    else:
+        allowed = [entities.get("management_company")]
+    names = [normalized_identity(name) for name in allowed if name]
+    if not matched or matched not in names:
+        return False
+    # Every cited excerpt must explicitly mention the matched address or entity.
+    return all(
+        f" {matched} " in f" {normalized_identity(str(source_lookup[sid].get('title', '')) + ' ' + str(source_lookup[sid].get('content', '')))} "
+        for sid in finding.source_ids
+    )
+
+
 def analyze_news(
     search_result,
     address,
@@ -854,6 +880,10 @@ def analyze_news(
             continue
 
 
+        if not has_relevant_source(finding, source_lookup, address, registered_entities):
+            validation_errors.append(f"Finding {index + 1} lacked a verified address or registered-entity match in its cited excerpts.")
+            continue
+
         # Reject filing-only or unsupported outcome evidence conservatively.
         if finding.event_type in {"court_outcome", "settlement"}:
             import re
@@ -919,7 +949,7 @@ def analyze_news(
 
         status = "partial"
 
-    summary = review.summary
+    summary = "Retrieved coverage retained after address or registered-entity matching. Review the original sources for context."
 
     if validation_errors:
 
