@@ -1,11 +1,11 @@
 
 **User Story**
 
-As a student new to NYC’s housing market, I wanted to see a building's history: violations, housing court insurance, pest history, etc, in one place, so that I can avoid unknowingly signing a lease on an unsafe apartment. 
+As a student new to NYC’s housing market, I wanted to see a building's history: violations, housing court litigation, pest history, etc, in one place, so that I can avoid unknowingly signing a lease on an unsafe apartment. 
 
 **Design**
 
-Unlisted uses a multiagent workflow to look into NYC residential properties based on a user's provided question/ input. A user can provide their address to get a full rundown of the building or ask a tailored question about a specific issue. If the agent is unable to answer the question (not a NYC address, multiple of the same address in the city), it may tell the user it can’t or ask a clarifying question. When run successfully, it returns a main dashboard answering the users question including when 311 complaints were filed, number of noise complaints, information on the ownership entity, and more. 
+Unlisted uses a multiagent workflow to look into NYC apartments and buildings based on a user's provided question/ input. A user can provide their address to get a full rundown of the building or ask a tailored question about a specific issue. If the agent is unable to answer the question (not a NYC address, multiple of the same address in the city), it may tell the user it can’t or ask a clarifying question. When run successfully, it returns a main dashboard answering the users question including when 311 complaints were filed, number of noise complaints, information on the ownership entity, and more. 
 
 To start, the router agent figures out the address from the user's input and the specific area of interest(noise, ownership, etc) if provided. Then, the address is standardized using NYC GeoSearch which will retrieve the unique building and property identifiers.   
 
