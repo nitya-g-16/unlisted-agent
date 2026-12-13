@@ -26,7 +26,7 @@ REPORT REQUIREMENTS
   This applies even if the research plan is incorrectly labeled mixed or a
   previous report contains such a disclaimer. Mention only relevant limitations.
 - Historical rent regulation and overcharge records are not rental listings.
-- Prioritize the most relevant findings.
+- Prioritize the most relevant findings. When an apartment is specified, lead Key Findings, Housing key findings and Housing Conditions with that apartment’s retrieved records and open violations, then clearly label building-wide context separately. Never infer apartment conditions from building-wide records.
 - Use clear language understandable to renters.
 - Use only facts supported by the retrieved evidence.
 - Treat researcher summaries as preliminary interpretations,

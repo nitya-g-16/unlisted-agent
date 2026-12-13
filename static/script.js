@@ -1142,14 +1142,16 @@
                 ? 'Automated report review passed'
                 : 'Automated report review not passed';
 
+        const coreIncomplete = (r.research_results || []).some(result =>
+            result.research_area !== 'news' && ['partial', 'failed'].includes(result.status));
         if (
             r.report_warning ||
             p.residential_status === 'unknown' ||
-            r.status === 'partial'
+            coreIncomplete
         ) {
 
             notice(
-                [r.report_warning, p.residential_status === 'unknown' ? 'Residential use could not be confirmed from PLUTO.' : '', r.status === 'partial' ? 'Some research sources were unavailable.' : ''].filter(Boolean).join(' ')
+                [r.report_warning, p.residential_status === 'unknown' ? 'Residential use could not be confirmed from PLUTO.' : '', coreIncomplete ? 'Some requested city research was incomplete.' : ''].filter(Boolean).join(' ')
             );
         }
 
@@ -1228,52 +1230,30 @@
             const open = Object.values(o)
                 .reduce((s, v) => s + Number(v), 0);
 
-            metrics(x, [
-
-                [
-                    'Historical violations',
-                    d.total_violations ?? historical
-                ],
-
-                [
-                    'Open violations',
-                    d.open_violations ?? open
-                ],
-
-                [
-                    'Closed violations',
-                    d.closed_violations
-                ]
-            ]);
-
-            chart(
-                x,
-                'doughnut',
-                ['A', 'B', 'C']
-                    .filter(k => k in a)
-                    .map(k => [
-                        `Class ${k}`,
-                        a[k]
-                    ])
-            );
-
-            x.append(el(
-                'p',
-                'Historical violations by class: '
-                + 'A — non-hazardous, '
-                + 'B — hazardous, '
-                + 'C — immediately hazardous.'
-            ));
-
-            if (d.apartment_findings) {
-
-                x.append(el(
-                    'p',
-                    `Apartment ${d.apartment_findings.apartment}: `
-                    + `${fmt(d.apartment_findings.open_violations)} `
-                    + 'open violations'
-                ));
+            const apt = d.apartment_findings;
+            const status = v => String(v.violationstatus || '').trim().toUpperCase();
+            if (apt) {
+                const records = apt.records || [];
+                const closed = records.filter(v => ['CLOSE', 'CLOSED'].includes(status(v))).length;
+                x.append(el('h3', `Apartment ${apt.apartment}`));
+                metrics(x, [
+                    ['Historical violations', apt.total_violations],
+                    ['Open violations', apt.open_violations],
+                    ['Closed violations', Array.isArray(apt.records) ? closed : '—']
+                ]);
+                if (d.source?.truncated) x.append(el('p', 'Retrieved records may be incomplete.'));
+                const unknown = apt.total_violations - apt.open_violations - closed;
+                if (unknown > 0 && Array.isArray(apt.records)) x.append(el('p', `${unknown} records with other or unknown status.`));
+                x.append(el('h3', 'Building-wide context'));
             }
+            metrics(x, [
+                ['Historical violations', d.total_violations ?? historical],
+                ['Open violations', d.open_violations ?? open],
+                ['Closed violations', d.closed_violations]
+            ]);
+            chart(x, 'doughnut', ['A', 'B', 'C'].filter(k => k in a).map(k => [`Class ${k}`, a[k]]));
+            x.append(el('p', 'Building-wide historical violations by class: A — non-hazardous, B — hazardous, C — immediately hazardous.'));
+
         }
 
 
@@ -1577,12 +1557,19 @@
         }
         const hpd = e.get_housing_violations;
         if (hpd) {
-            detail('HPD housing violations', 'Open violations by severity',
-                ['A', 'B', 'C'].map(k => `Class ${k}: ${fmt(hpd.open_by_class?.[k] ?? 0)}`));
             const apt = hpd.apartment_findings;
-            const records = apt ? (apt.records || []).filter(v => String(v.violationstatus).toUpperCase() === 'OPEN') : (hpd.recent_open_violations || []);
+            const records = apt ? (apt.records || []).filter(v => String(v.violationstatus).trim().toUpperCase() === 'OPEN') : (hpd.recent_open_violations || []);
             detail('HPD housing violations', apt ? `Open records for apartment ${apt.apartment}` : 'Selected recent open violations',
                 records.slice(0, 6).map(v => [v.apartment && `Apartment ${v.apartment}`, v.class && `Class ${v.class}`, v.description || v.novdescription, (v.violation_id || v.violationid) && `Record ${v.violation_id || v.violationid}`].filter(Boolean).join(' · ')));
+            detail('HPD housing violations', apt ? 'Building-wide open violations by severity' : 'Open violations by severity',
+                ['A', 'B', 'C'].map(k => `Class ${k}: ${fmt(hpd.open_by_class?.[k] ?? 0)}`));
+        }
+        if (p.apartment) {
+            for (const panel of $('dashboard').children) {
+                if (panel.dataset.kind === 'HPD housing violations') continue;
+                const scope = panel.dataset.area === 'Neighborhood' && panel.dataset.kind === 'Neighborhood 311 requests' ? 'Neighborhood-wide data' : panel.dataset.area === 'News' ? 'Property and ownership context' : 'Building-wide data';
+                panel.querySelector('h2')?.after(el('p', scope));
+            }
         }
         for (const [kind, data, categories] of [
             ['Housing complaints', e.get_housing_complaints || e.get_hpd_complaints, 'problem_categories'],
