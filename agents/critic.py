@@ -59,6 +59,14 @@ CHECK THE FOLLOWING
 6. Relevance:
    Ensure the report answers the original question
    without unnecessary unrelated information.
+   For targeted questions, require a Summary heading and a concise direct answer before supporting details. Review every claim in that answer against the evidence, just as for the rest of the report. Flag unsupported certainty or missing material caveats. Nighttime noise submissions use 22:00 inclusive to 06:00 exclusive; flag any conflicting hours. Monthly request totals are all categories unless explicitly identified otherwise.
+   For comprehensive reports, verify each area-specific key findings section (Housing, Neighborhood, Ownership, News) against original evidence. Require concise bullets for researched areas, with material caveats and no unsupported claims. Flag missing summaries for researched areas and any claims that confuse nighttime submissions with incident times. For targeted reports, do not require separate tab summaries.
+   Treat an unsolicited disclaimer about rental listings, current asking rents,
+   or real-time availability as a major relevance issue when the original
+   question does not explicitly request that information. Require its removal
+   from the entire report, including limitations. For mixed requests, require
+   only the limitation relevant to the explicitly unsupported part. Do not
+   confuse historical rent regulation or overcharge records with listings.
 
 7. Sources:
    Check that cited record IDs, dataset IDs, and URLs

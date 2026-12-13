@@ -43,3 +43,26 @@ def test_bare_address_still_comprehensive():
         plan = create_research_plan('72 W 108th St')
         assert len(plan.research_areas) == 3
         assert plan.include_news
+
+
+def test_explicit_outside_nyc_addresses_stop_early():
+    for question in ('525 Oxford Cir, Davis, CA 95616',
+                     '45 Park Ln S, Jersey City, NJ 07310'):
+        with patch('agents.router.call_llm') as llm, \
+             patch('agents.orchestrator.resolve_property') as resolve, \
+             patch('agents.pipeline.generate_report') as generate:
+            result = run_pipeline(question)
+            assert result['status'] == 'outside_nyc'
+            assert 'outside New York City' in result['question']
+            llm.assert_not_called()
+            resolve.assert_not_called()
+            generate.assert_not_called()
+
+
+def test_router_classified_outside_nyc():
+    with patch('agents.router.call_llm', return_value=response('outside_nyc', '10 Main St, Albany', ['housing'], True)), \
+         patch('agents.orchestrator.resolve_property') as resolve:
+        result = run_pipeline('10 Main St, Albany')
+        assert result['status'] == 'outside_nyc'
+        assert not result['plan']['research_areas']
+        resolve.assert_not_called()

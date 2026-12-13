@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from agents.pipeline import run_pipeline
+from agents.llm import LLMUnavailableError
 from tools.streetview import get_streetview_image
 
 
@@ -86,6 +87,10 @@ def investigate(request: InvestigationRequest):
             )
 
             events.put(("result", result))
+
+        except LLMUnavailableError:
+            logging.getLogger(__name__).warning("AI research service temporarily unavailable")
+            events.put(("error", {"message": "The AI research service is temporarily unavailable. Please try again shortly."}))
 
         except Exception:
             logging.getLogger(__name__).exception("Investigation worker failed")

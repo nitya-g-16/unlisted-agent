@@ -20,7 +20,7 @@ class ResearchPlan(BaseModel):
     research_areas: list[ResearchArea]
     concerns: list[str]
 
-    scope: Literal["research", "mixed", "unsupported"] = "research"
+    scope: Literal["research", "mixed", "unsupported", "outside_nyc"] = "research"
 
     include_news: bool = False
 
@@ -50,6 +50,13 @@ structured research plan. Do not answer the question.
 STEP 0: CHECK REQUEST SCOPE (before all other steps)
 
 - Unlisted investigates existing NYC properties using public records.
+- If the target property is explicitly outside the five NYC boroughs, set scope
+  to "outside_nyc", with no research areas, no news, and no clarification.
+  This takes precedence over other scope categories. Do not infer an outside
+  location from an ambiguous street name or a missing borough.
+- Preserve the supplied city, state and ZIP in the extracted address.
+  Examples: 525 Oxford Cir, Davis, CA 95616; 45 Park Ln S, Jersey City, NJ 07310
+  both have scope "outside_nyc".
 - Rental listings, apartment searches, current vacancies, current asking rent,
   price comparisons, booking tours, and unrelated requests are unsupported.
 - If the request is only unsupported, set scope to "unsupported", research_areas
@@ -58,6 +65,14 @@ STEP 0: CHECK REQUEST SCOPE (before all other steps)
 - If the user explicitly requests both unsupported information and supported
   due diligence, set scope to "mixed" and select only the supported research.
 - Otherwise set scope to "research". A bare street address is supported.
+- Never set scope to "mixed" merely because the user is a renter, mentions
+  renting, asks about noise or pests, or requests a comprehensive investigation.
+  Mixed requires an explicit unsupported request in the original question.
+  "How noisy is the neighborhood around 72 W 108th St, Manhattan, 10025?"
+  -> research, neighborhood only.
+  "Does apartment 2C at 72 W 108th St have pest problems?"
+  -> research, housing only.
+  "Tell me everything about 72 W 108th St" -> research, all areas and news.
 - Historical rent overcharge enforcement, rent regulation history in public
   records, and landlord legal history are supported, not rental listing requests.
 - Asking whether a building is good to rent based on conditions is supported.
@@ -329,6 +344,18 @@ def create_research_plan(
     question: str
 ) -> ResearchPlan:
 
+    # Explicit non-NY state + ZIP in an address is enough to reject early.
+    # Require an address-like prefix so ordinary questions are not matched.
+    outside = re.search(
+        r"\b\d{1,6}\s+[^\n?]{2,150}?,\s*(?:[A-Za-z .'-]+,\s*)?"
+        r"(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\s+\d{5}(?:-\d{4})?\b",
+        question, re.I
+    )
+    if outside:
+        return ResearchPlan(address=outside.group(0), apartment=None,
+            scope="outside_nyc", research_areas=[], concerns=[],
+            clarification_needed=False, clarification_question=None)
+
     result = call_llm(
         system_prompt=SYSTEM_PROMPT,
         user_prompt=question
@@ -337,7 +364,7 @@ def create_research_plan(
     plan = ResearchPlan.model_validate(result)
 
     # Stop unsupported requests before address validation or any research.
-    if plan.scope == "unsupported":
+    if plan.scope in ("unsupported", "outside_nyc"):
         plan.research_areas = []
         plan.include_news = False
         plan.clarification_needed = False

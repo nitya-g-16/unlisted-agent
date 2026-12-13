@@ -109,6 +109,50 @@
     // DASHBOARD COMPONENTS
     // ==========================================
 
+    const definitions = {
+        'Property overview': 'Building characteristics from NYC tax-lot and registration records.',
+        'HPD housing violations': 'Official violations issued by NYC Housing Preservation and Development for housing maintenance and safety issues.',
+        'Housing complaints': 'Concerns reported to HPD; complaints are not necessarily verified violations.',
+        'DOB violations': 'Department of Buildings violations concerning building codes, safety and regulatory compliance.',
+        'Neighborhood 311 requests': 'Non-emergency service requests submitted within the displayed radius of the property.',
+        'Property 311 requests': 'Non-emergency service requests matched to the specific building address.',
+        'Bedbug history': 'Annual owner-reported bedbug infestation and treatment records.',
+        'Housing litigation': 'Housing-related legal proceedings recorded by HPD; filings do not establish liability.',
+        'Registered ownership and management': 'Ownership and management contacts listed in official HPD registration records.',
+        'News & Public Records': 'External reporting and public records associated with the property or registered ownership and management.',
+        'Monthly reported problems': 'Counts of reported housing problems grouped by month.',
+        'BIN': 'Building Identification Number: a unique NYC identifier for a building.',
+        'Building class': 'NYC tax classification describing the recorded building type or use.',
+        'Open violations by severity': 'Class A: non-hazardous. Class B: hazardous. Class C: immediately hazardous.'
+    };
+    let tooltipCounter = 0;
+    function addInfo(node, label) {
+        if (!definitions[label]) return;
+        const wrap = el('span', null, 'definition-wrap');
+        const button = el('button', 'ⓘ', 'definition-button');
+        button.type = 'button';
+        button.setAttribute('aria-label', 'About ' + label);
+        button.setAttribute('aria-expanded', 'false');
+        const tip = el('span', definitions[label], 'definition-tip');
+        tip.id = 'definition-' + (++tooltipCounter);
+        tip.setAttribute('role', 'tooltip');
+        button.setAttribute('aria-describedby', tip.id);
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            document.querySelectorAll('.definition-button[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+            button.setAttribute('aria-expanded', String(open));
+        });
+        button.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { button.setAttribute('aria-expanded', 'false'); button.blur(); }
+        });
+        wrap.append(button, tip);
+        node.append(wrap);
+    }
+    document.addEventListener('click', event => {
+        if (!event.target.closest('.definition-wrap')) document.querySelectorAll('.definition-button[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    });
+
     function card(title, area) {
 
         const x = el(
@@ -120,7 +164,9 @@
         x.dataset.area = area;
         x.dataset.kind = title;
 
-        x.append(el('h2', title));
+        const heading = el('h2', title);
+        addInfo(heading, title);
+        x.append(heading);
 
         $('dashboard').append(x);
 
@@ -144,10 +190,9 @@
                 'metric'
             );
 
-            m.append(
-                el('strong', fmt(value)),
-                el('small', label)
-            );
+            const caption = el('small', label);
+            addInfo(caption, label);
+            m.append(el('strong', fmt(value)), caption);
 
             row.append(m);
         }
@@ -329,9 +374,7 @@
     // REPORT MARKDOWN
     // ==========================================
 
-    function markdown(text, newsSources = []) {
-
-        const root = $('report');
+    function markdown(text, newsSources = [], root = $('report'), evidence = {}) {
 
         root.replaceChildren();
 
@@ -344,7 +387,8 @@
             )
         );
 
-        let list = null;
+        root.classList.add('formatted-report');
+        let lists = [];
 
         for (
             const line of String(text || '').split('\n')
@@ -352,7 +396,6 @@
 
             if (!line.trim()) {
 
-                list = null;
                 continue;
             }
 
@@ -365,50 +408,35 @@
             );
 
             const bullet = line.match(
-                /^\s*(?:[-*]|\d+\.)\s+(.*)/
+                /^(\s*)([-*+]|\d+\.)\s+(.*)/
             );
 
             let node;
 
             if (heading) {
-
-                list = null;
-
+                lists = [];
                 node = el('h3');
-
                 root.append(node);
-
             } else if (bullet) {
-
-                if (!list) {
-
-                    list = el('ul');
-
-                    root.append(list);
+                const indent = bullet[1].replace(/\t/g, '    ').length;
+                const type = /\d/.test(bullet[2]) ? 'ol' : 'ul';
+                while (lists.length && lists.at(-1).indent > indent) lists.pop();
+                if (!lists.length || lists.at(-1).indent < indent || lists.at(-1).type !== type) {
+                    if (lists.length && lists.at(-1).indent === indent) lists.pop();
+                    const list = el(type);
+                    const parent = lists.at(-1)?.list.lastElementChild || root;
+                    parent.append(list);
+                    lists.push({indent, type, list});
                 }
-
                 node = el('li');
-
-                list.append(node);
-
+                lists.at(-1).list.append(node);
             } else {
-
-                list = null;
-
+                lists = [];
                 node = el('p');
-
                 root.append(node);
             }
-
-            const value = (
-                heading ||
-                bullet ||
-                [null, line]
-            )[1];
-
-            const parts = value.split(
-                /(\*\*.*?\*\*|`[^`]+`|\[NEWS-\d+\])/g
-            );
+            const value = (heading ? heading[1] : bullet ? bullet[3] : line).replace(/\\([*_])/g, '$1').replace(/&(?:#x20|#32|nbsp);/gi, ' ');
+            const parts = value.split(/(\*\*[^*]+\*\*|`[^`]+`|\[NEWS-\d+\]|\[get_[a-z_]+\]|\*[^*]+\*|(?<!\w)_[^_]+_(?!\w))/g);
 
             for (const part of parts) {
 
@@ -435,6 +463,16 @@
                             part.slice(1, -1)
                         )
                     );
+
+                } else if (/^(?:\*[^*]+\*|_[^_]+_)$/.test(part)) {
+                    node.append(el('em', part.slice(1, -1)));
+                } else if (/^\[get_[a-z_]+\]$/.test(part)) {
+                    const key = part.slice(1, -1);
+                    const data = evidence[key];
+                    const id = data?.dataset_id || data?.source?.dataset_id || data?.metadata?.dataset_id || data?.source_metadata?.dataset_id || datasetIds[key];
+                    const link = data && /^[a-z0-9]{4}-[a-z0-9]{4}$/.test(id || '')
+                        ? externalLink(names[key] || key, `https://data.cityofnewyork.us/d/${id}`, 'report-citation') : null;
+                    node.append(document.createTextNode('('), link || document.createTextNode(names[key] || key), document.createTextNode(')'));
 
                 } else if (
                     /^\[NEWS-\d+\]$/.test(part)
@@ -798,7 +836,14 @@
     // SOURCE LINKS
     // ==========================================
 
-    function renderSources(evidence) {
+    const sourcesByArea = {
+        Housing: ['get_housing_violations', 'get_housing_complaints', 'get_hpd_complaints', 'get_building_violations', 'get_bedbugs'],
+        Neighborhood: ['get_property_complaints', 'get_neighborhood_complaints'],
+        Ownership: ['get_property_characteristics', 'get_property_registration', 'get_management_contacts', 'get_litigation'],
+        News: ['get_property_news', 'get_property_registration', 'get_management_contacts']
+    };
+
+    function renderSources(evidence, area = 'Overview') {
 
         const root = $('sourceLinks');
 
@@ -811,6 +856,7 @@
         ) {
 
             if (!value) continue;
+            if (area !== 'Overview' && !sourcesByArea[area]?.includes(key)) continue;
 
             if (key === 'get_property_news') {
 
@@ -880,7 +926,71 @@
     // DASHBOARD TABS
     // ==========================================
 
-    function renderTabs(evidence) {
+    function addTabFindings(report, evidence, selectedAreas) {
+        const sections = {};
+        let area = null;
+        for (const line of String(report || '').split('\n')) {
+            const heading = line.match(/^#{1,6}\s+(.*)$/);
+            if (heading) {
+                const match = heading[1].trim().match(/^(Housing|Neighborhood|Ownership|News) key findings$/i);
+                area = match ? match[1][0].toUpperCase() + match[1].slice(1).toLowerCase() : null;
+                if (area) sections[area] = [];
+            } else if (area && /^\s*[-*]\s+/.test(line)) {
+                sections[area].push(line);
+            }
+        }
+        if (new Set(selectedAreas).size < 3) return;
+        for (const [name, bullets] of Object.entries(sections)) {
+            if (!bullets.length || !Array.from($('dashboard').children).some(c => c.dataset.area === name)) continue;
+            const panel = card('Key findings', name);
+            panel.dataset.tabSummary = 'true';
+            panel.style.setProperty('grid-column', '1 / -1', 'important');
+            const body = el('div');
+            panel.append(body);
+            markdown(bullets.join('\n'), evidence.get_property_news?.sources || [], body, evidence);
+            panel.hidden = true;
+            $('dashboard').prepend(panel);
+        }
+    }
+
+    // Reuse reviewed report sections; never generate new analysis here.
+    function addDetailedAnalysis(report, evidence) {
+        const aliases = {
+            'HPD housing violations': /^(?:hpd (?:housing )?violations|housing violations)$/i,
+            'Housing complaints': /^(?:tenant complaints(?:\s*(?:&|and)\s*reported problems)?|hpd complaints|housing complaints)$/i,
+            'Bedbug history': /^(?:bedbug (?:history|reports|filings)|pest and bedbug reports)$/i,
+            'DOB violations': /^(?:dob violations|department of buildings(?: \(dob\))? violations)$/i,
+            'Neighborhood 311 requests': /^(?:neighborhood conditions|surrounding area activity|neighborhood 311 requests)$/i,
+            'Property 311 requests': /^(?:property(?:-level|-specific)? 311(?: activity| requests| complaints)?)$/i,
+            'Registered ownership and management': /^(?:ownership (?:&|and) (?:registration data|management)|corporate ownership (?:&|and) management|registered ownership and management)$/i,
+            'Housing litigation': /^(?:hpd litigation|litigation history|housing litigation)$/i,
+            'News & Public Records': /^(?:news (?:and|&) public records|public records (?:&|and) news)$/i,
+            'Property overview': /^property overview$/i
+        };
+        const sections = [];
+        let section;
+        for (const line of String(report || '').split('\n')) {
+            const heading = line.match(/^#{1,6}\s+(.+)$/);
+            if (heading) {
+                section = {title: heading[1].replace(/^\d+\.\s*/, '').replace(/\*\*/g, '').trim(), lines: []};
+                sections.push(section);
+            } else if (section) section.lines.push(line);
+        }
+        for (const panel of $('dashboard').children) {
+            const pattern = aliases[panel.dataset.kind];
+            if (!pattern) continue;
+            const matches = sections.filter(section => pattern.test(section.title) && section.lines.some(line => line.trim()));
+            if (!matches.length) continue;
+            const details = el('details', null, 'reviewed-analysis');
+            details.append(el('summary', 'View detailed analysis'));
+            const body = el('div');
+            markdown(matches.map(section => section.lines.join('\n').trim()).join('\n\n'), evidence.get_property_news?.sources || [], body, evidence);
+            details.append(body);
+            panel.append(details);
+        }
+    }
+
+    function renderTabs(evidence, selectedAreas) {
 
         const tabs = $('tabs');
 
@@ -901,7 +1011,11 @@
             'get_housing_complaints'
         ].every(key => evidence[key]);
 
-        for (const area of areas) {
+        const availableAreas = areas.slice(1).filter(area =>
+            Array.from($('dashboard').children).some(c => c.dataset.area === area));
+        const single = selectedAreas.length === 1 && availableAreas.length === 1;
+        const visibleAreas = single ? availableAreas : areas;
+        for (const area of visibleAreas) {
 
             const available = Array.from(
                 $('dashboard').children
@@ -919,7 +1033,7 @@
             const b = el(
                 'button',
                 area,
-                area === 'Overview'
+                (single || area === 'Overview')
                     ? 'active'
                     : ''
             );
@@ -947,11 +1061,13 @@
                     const c of $('dashboard').children
                 ) {
 
-                    c.hidden =
-                        area !== 'Overview' &&
-                        (c.dataset.area !== area || c.dataset.kind === 'Monthly reported problems');
+                    c.hidden = c.dataset.tabSummary === 'true'
+                        ? area !== c.dataset.area
+                        : area !== 'Overview' &&
+                          (c.dataset.area !== area || c.dataset.kind === 'Monthly reported problems');
                 }
 
+                renderSources(evidence, area);
                 requestAnimationFrame(() => {
 
                     charts.forEach(instance => {
@@ -980,6 +1096,7 @@
         if (
             r.status === 'clarification_required' ||
             r.status === 'unsupported' ||
+            r.status === 'outside_nyc' ||
             r.status === 'failed'
         ) {
 
@@ -1018,6 +1135,7 @@
             p.apartment && `Apartment ${p.apartment}`,
             p.bin && `BIN ${p.bin}`
         ].filter(Boolean).join(' · ');
+        if (p.bin) addInfo($('location'), 'BIN');
 
         $('review').textContent =
             r.critic_approved
@@ -1449,7 +1567,9 @@
             const panel = panelFor(kind);
             if (!panel || !lines.length) return;
             const block = el('div', null, 'detail-evidence');
-            block.append(el('h3', title));
+            const heading = el('h3', title);
+            addInfo(heading, title);
+            block.append(heading);
             const list = el('ul');
             for (const line of lines) list.append(el('li', line));
             block.append(list);
@@ -1483,20 +1603,21 @@
 
         // DASHBOARD TABS
 
-        renderTabs(e);
         const selectedAreas = r.plan?.research_areas || [];
-        if (selectedAreas.length === 1) {
-            const target = selectedAreas[0];
-            const tab = Array.from($('tabs').children).find(b => b.textContent.toLowerCase() === target);
-            if (tab) tab.click();
-        }
+        addTabFindings(r.report, e, selectedAreas);
+        addDetailedAnalysis(r.report, e);
+        renderTabs(e, selectedAreas);
+        const tabs = $('tabs');
+        tabs.hidden = false;
+        const initialTab = tabs.querySelector('.active') || tabs.firstElementChild;
+        if (initialTab) initialTab.click();
 
 
         // GENERATED REPORT
 
         markdown(
             r.report,
-            e.get_property_news?.sources || []
+            e.get_property_news?.sources || [], $('report'), e
         );
 
 
@@ -1504,13 +1625,13 @@
         const reportPanel = $('report').closest('.report');
         const resultGrid = document.querySelector('.result-grid');
         if (reportPanel && resultGrid) {
-            if (selectedAreas.length === 1) resultGrid.before(reportPanel);
+            if (selectedAreas.length > 0 && selectedAreas.length < 3) resultGrid.before(reportPanel);
             else resultGrid.after(reportPanel);
         }
 
         // SOURCE LINKS
 
-        renderSources(e);
+        renderSources(e, initialTab?.textContent || 'Overview');
 
 
         // CRITIC REVIEW
@@ -1726,6 +1847,11 @@
                             $('activityStatus').textContent =
                                 ' · Clarification required';
 
+                        } else if (payload.status === 'outside_nyc') {
+
+                            $('activityStatus').textContent =
+                                ' · Outside NYC coverage';
+
                         } else if (payload.status === 'unsupported') {
 
                             $('activityStatus').textContent =
@@ -1796,9 +1922,18 @@
 
     $('newSearch').onclick = () => {
 
-        $('question').focus();
-
-        $('question').select();
+        if ($('submit').disabled) return;
+        $('question').value = '';
+        $('results').hidden = true;
+        $('notice').hidden = true;
+        $('progress').hidden = true;
+        $('events').replaceChildren();
+        charts.forEach(c => c.destroy());
+        charts = [];
+        $('dashboard').replaceChildren();
+        $('report').replaceChildren();
+        $('sourceLinks').replaceChildren();
+        $('question').focus({preventScroll: true});
 
         $('investigate').scrollIntoView({
             behavior: 'smooth'

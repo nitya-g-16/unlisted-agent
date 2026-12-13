@@ -1,4 +1,5 @@
 import time
+from contextvars import copy_context
 
 from concurrent.futures import (
     ThreadPoolExecutor,
@@ -44,6 +45,17 @@ def run_investigation(question: str, on_event=None, deadline=None):
     log("router", "Creating research plan")
 
     plan = create_research_plan(question)
+
+    if plan.scope == "outside_nyc":
+        log("router", "Address outside NYC coverage")
+        return {
+            "status": "outside_nyc",
+            "question": ("This address is outside New York City. Unlisted only supports "
+                         "properties in Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. "
+                         "Please enter an NYC property address."),
+            "plan": plan.model_dump(),
+            "activity": activity
+        }
 
     if plan.scope == "unsupported":
         log("router", "Request outside supported research scope")
@@ -156,7 +168,7 @@ def run_investigation(question: str, on_event=None, deadline=None):
                 log("research", f"{area} finished: {results[area]['status']}")
                 if include_news and area == "ownership" and time.monotonic() < deadline:
                     log("news", "Searching external news and public records")
-                    pending[executor.submit(run_news_investigation, context, results[area])] = "news"
+                    pending[executor.submit(copy_context().run, run_news_investigation, context, results[area])] = "news"
         for area in areas + (["news"] if include_news else []):
             if area not in results:
                 results[area] = failed(area, "Research time budget exhausted; source not included.")

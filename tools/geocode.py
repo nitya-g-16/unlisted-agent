@@ -111,6 +111,8 @@ def _geoclient(address):
 
 
 def resolve_address(address: str):
+    if not re.match(r"^\s*\d+(?:-\d+)?[A-Za-z]?\s", address):
+        raise ValueError("Unlisted investigates residential buildings only. Please enter a complete residential street address, including the building number, rather than an intersection or landmark.")
     try:
         return _geosearch(address)
     except (requests.RequestException, requests.exceptions.JSONDecodeError, KeyError, TypeError) as exc:

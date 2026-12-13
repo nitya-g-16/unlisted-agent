@@ -53,7 +53,8 @@ body{background:#fff;font-size:13px;line-height:1.45;color:#101b17}header{justif
             transparent 78%
         ),
         url('/static/hero.jpg')
-        right center / cover no-repeat;
+        right center / auto 100% no-repeat,
+        #edf6e9;
 
     padding: 24px 3.1% 18px;
 }
@@ -300,3 +301,54 @@ body{background:#fff;font-size:13px;line-height:1.45;color:#101b17}header{justif
 @media(max-width:700px){.dashboard.detail-view{grid-template-columns:1fr;}}
 
 .info-page{max-width:920px;margin:32px auto;padding:0 24px;font-size:15px}.info-page h1{font-size:38px}.info-page .panel{padding:24px;margin:20px 0}.info-page .panel p{font-size:14px}.info-page h2{margin-top:16px}.reference{padding:12px 0;border-bottom:1px solid var(--line)}.reference:last-child{border:0}.reference a,.info-cta{color:var(--green);font-weight:650;text-decoration:underline}.source,.news-source{overflow-wrap:anywhere}.dashboard.detail-view .panel[data-kind="Monthly reported problems"]{display:none}.dashboard.detail-view{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.dashboard.detail-view{grid-template-columns:1fr}}
+
+/* Desktop hero: fade the actual image edge, not a larger container. */
+@media (min-width: 701px) {
+    .hero {
+        background: linear-gradient(90deg, #e6f5e0, #edf6e9);
+        position: relative;
+        isolation: isolate;
+        min-height: clamp(270px, 17.5vw, 390px);
+        display: flex;
+        align-items: center;
+    }
+    .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 auto;
+        height: 100%;
+        width: auto;
+        aspect-ratio: 892 / 388;
+        max-width: 65%;
+        background: url('/static/hero.jpg') right center / 100% auto no-repeat;
+        filter: brightness(1.12);
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 5%, #000 65%);
+        mask-image: linear-gradient(to right, transparent 0%, transparent 5%, #000 65%);
+        z-index: -1;
+        pointer-events: none;
+    }
+    .hero-inner { width: 100%; }
+}
+
+/* Readable tab findings and optional reviewed analysis */
+.dashboard .panel[data-tab-summary="true"] h2 {font-size:20px;line-height:1.3;}
+.dashboard .panel[data-tab-summary="true"] li {font-size:15px;line-height:1.55;margin:7px 0;}
+.reviewed-analysis {border-top:1px solid var(--line);margin-top:12px;padding-top:10px;}
+.reviewed-analysis summary {cursor:pointer;color:#075638;font-weight:650;font-size:13px;}
+.reviewed-analysis[open] summary {margin-bottom:10px;}
+.reviewed-analysis li {margin:5px 0;line-height:1.5;}
+.report-citation {color:#075638;text-decoration:underline;}
+
+/* Static, accessible dataset definitions and report typography. */
+.definition-wrap {position:relative;display:inline-block;vertical-align:middle;margin-left:6px;line-height:1;letter-spacing:normal;}
+.definition-button {background:transparent;color:#64736b;border:0;padding:2px 4px;font-size:15px;line-height:1;cursor:help;font-weight:500;}
+.definition-button:focus-visible {outline:2px solid #39865d;outline-offset:2px;}
+.definition-tip {display:none;position:absolute;z-index:30;top:calc(100% + 5px);left:0;width:max-content;max-width:min(240px,65vw);padding:10px 12px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#142820;box-shadow:0 4px 16px #14282025;font-size:12px;font-weight:400;line-height:1.5;white-space:normal;text-align:left;}
+.definition-wrap:hover .definition-tip,.definition-button:focus-visible + .definition-tip,.definition-button[aria-expanded="true"] + .definition-tip {display:block;}
+@media(max-width:700px){.definition-tip{left:auto;right:0;}}
+.formatted-report p {margin:8px 0 12px;line-height:1.65;white-space:normal;overflow-wrap:anywhere;}
+.formatted-report h3 {margin:20px 0 9px;line-height:1.35;}
+.formatted-report ul,.formatted-report ol {padding-left:23px;margin:8px 0 14px;}
+.formatted-report li {margin:5px 0;line-height:1.6;overflow-wrap:anywhere;}
+.formatted-report li > ul,.formatted-report li > ol {margin:4px 0 7px;}
+.formatted-report code {overflow-wrap:anywhere;white-space:normal;}
